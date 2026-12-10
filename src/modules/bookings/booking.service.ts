@@ -5,8 +5,9 @@ import { fromCents } from '../../money';
 import type { EventDto } from '../events/event.mapper';
 import { requireEvent } from '../events/event.service';
 import { withImmediateTransaction } from '../../db/transaction';
+import { type LockMode } from './lock-mode';
 
-export type LockMode = 'optimistic' | 'pessimistic';
+export type { LockMode } from './lock-mode';
 
 const MAX_ATTEMPTS = 8;
 

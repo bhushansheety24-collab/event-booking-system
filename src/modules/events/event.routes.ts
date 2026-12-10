@@ -5,7 +5,8 @@ import type { Clock } from '../../clock';
 import { HttpError } from '../../errors';
 import { catchErrors, parseBody, type AuthenticatedRequest } from '../../http';
 import { requireAdmin, requireAuth } from '../../middleware/auth';
-import { addSeats, bookTickets, type LockMode } from '../bookings/booking.service';
+import { readLockMode } from '../bookings/lock-mode';
+import { addSeats, bookTickets } from '../bookings/booking.service';
 import { createEvent, deleteEvent, listUpcomingEvents, searchEvents, updateEvent } from './event.service';
 
 const eventCode = z
@@ -97,7 +98,7 @@ export function eventRouter(db: DatabaseSync, clock: Clock, jwtSecret: string): 
       userId: (req as AuthenticatedRequest).user.id,
       eventId: routeId(req.params.id),
       tickets: body.tickets,
-      lock: readLock(req.query.lock),
+      lock: readLockMode(req.query.lock),
     });
     res.status(201).json({ booking });
   }));
@@ -107,7 +108,7 @@ export function eventRouter(db: DatabaseSync, clock: Clock, jwtSecret: string): 
     const event = addSeats(db, clock, {
       eventId: routeId(req.params.id),
       seats: body.seats,
-      lock: readLock(req.query.lock),
+      lock: readLockMode(req.query.lock),
     });
     res.json({ event });
   }));
@@ -121,13 +122,6 @@ function routeId(value: string | string[]): number {
     throw new HttpError(400, 'Event id must be a positive whole number');
   }
   return Number(raw);
-}
-
-function readLock(value: unknown): LockMode {
-  if (value === undefined) return 'pessimistic';
-  const raw = Array.isArray(value) ? value[0] : value;
-  if (raw === 'optimistic' || raw === 'pessimistic') return raw;
-  throw new HttpError(400, "lock must be either 'optimistic' or 'pessimistic'");
 }
 
 function optionalText(value: unknown, field: string): string | undefined {
