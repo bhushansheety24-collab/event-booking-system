@@ -11,6 +11,8 @@ interface WorkerInput {
   now: string;
   raceDelayMs: number;
   idempotencyKey?: string;
+  maxAttempts?: number;
+  peerGate?: Int32Array;
 }
 
 const input = workerData as WorkerInput;
@@ -24,6 +26,8 @@ try {
     lock: input.lock,
     raceDelayMs: input.raceDelayMs,
     idempotencyKey: input.idempotencyKey,
+    maxAttempts: input.maxAttempts,
+    peerGate: input.peerGate,
   });
   parentPort?.postMessage({ ok: true, bookingId: result.booking.id, replayed: result.replayed });
 } catch (error) {

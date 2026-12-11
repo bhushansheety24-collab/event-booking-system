@@ -2,7 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
-const BUSY_TIMEOUT_MS = 8000;
+function busyTimeoutMs(): number {
+  const configured = Number(process.env.SQLITE_BUSY_TIMEOUT_MS ?? 8000);
+  if (!Number.isInteger(configured) || configured < 1) return 8000;
+  return configured;
+}
 
 /**
  * Opens a file-backed SQLite database.
@@ -15,12 +19,14 @@ export function openDatabase(databasePath: string): DatabaseSync {
     fs.mkdirSync(path.dirname(path.resolve(databasePath)), { recursive: true });
   }
 
+  const timeout = busyTimeoutMs();
   const db = new DatabaseSync(databasePath, {
     enableForeignKeyConstraints: true,
-    timeout: BUSY_TIMEOUT_MS,
+    timeout,
   });
-  db.exec(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS}`);
+  db.exec(`PRAGMA busy_timeout = ${timeout}`);
   db.exec('PRAGMA foreign_keys = ON');
+  db.exec('PRAGMA synchronous = FULL');
   if (databasePath !== ':memory:') {
     db.exec('PRAGMA journal_mode = WAL');
   }

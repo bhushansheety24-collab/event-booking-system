@@ -11,6 +11,7 @@ import { type LockMode } from './lock-mode';
 export type { LockMode } from './lock-mode';
 
 const MAX_ATTEMPTS = 8;
+const BUSY_MESSAGE = 'The event is busy because another booking is in progress. Please retry.';
 
 export interface BookCommand {
   userId: number;
@@ -21,6 +22,13 @@ export interface BookCommand {
   raceDelayMs?: number;
   /** When set, a repeat of the same booking returns the original row. */
   idempotencyKey?: string;
+  /** Test override. Production retries an optimistic conflict this many times. */
+  maxAttempts?: number;
+  /**
+   * Test barrier. Index 0 is arrivals, index 1 is the party size, index 2 is released.
+   * Both bookings read the version, then wait here, so the compare-and-swap can conflict.
+   */
+  peerGate?: Int32Array;
 }
 
 export interface BookResult {
@@ -110,7 +118,7 @@ function bookPessimistic(db: DatabaseSync, clock: Clock, command: BookCommand): 
   const fingerprint = command.idempotencyKey
     ? requestFingerprint(command.eventId, command.tickets)
     : undefined;
-  return withImmediateTransaction(db, () => {
+  return guardBusy(() => withImmediateTransaction(db, () => {
     const replay = takeReplay(db, command, fingerprint);
     if (replay) return replay;
     const event = requireEvent(db, command.eventId);
@@ -125,7 +133,7 @@ function bookPessimistic(db: DatabaseSync, clock: Clock, command: BookCommand): 
       throw insufficientSeats(command.tickets, event.seatsAvailable);
     }
     return persistBooking(db, command, fingerprint, priceCents(db, event.id), bookedAt);
-  });
+  }));
 }
 
 function bookOptimistic(db: DatabaseSync, clock: Clock, command: BookCommand): BookResult {
@@ -133,34 +141,38 @@ function bookOptimistic(db: DatabaseSync, clock: Clock, command: BookCommand): B
   const fingerprint = command.idempotencyKey
     ? requestFingerprint(command.eventId, command.tickets)
     : undefined;
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
-    const event = requireEvent(db, command.eventId);
+  const attempts = command.maxAttempts ?? MAX_ATTEMPTS;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    const seen = requireEvent(db, command.eventId);
     if (!command.idempotencyKey) {
-      assertBookable(event, command.tickets, clock.now());
+      assertBookable(seen, command.tickets, clock.now());
     }
-    // The delay sits outside the write transaction on purpose. Two bookings can
-    // both pass the check above, and only the version predicate decides the winner.
+    // The wait sits outside the write transaction on purpose. Both bookings can
+    // hold the same version, and only the version predicate decides the winner.
+    waitForPeers(command.peerGate);
     pause(command.raceDelayMs);
     try {
       return withImmediateTransaction(db, () => {
         const replay = takeReplay(db, command, fingerprint);
         if (replay) return replay;
-        if (command.idempotencyKey) {
-          assertBookable(event, command.tickets, clock.now());
+        if (Date.parse(seen.startsAt) <= clock.now().getTime()) {
+          throw new HttpError(400, 'This event has already started and can no longer be booked');
         }
         const updated = db.prepare(
           `UPDATE events
            SET seats_available = seats_available - ?, version = version + 1, updated_at = ?
            WHERE id = ? AND version = ? AND seats_available >= ?`,
-        ).run(command.tickets, bookedAt, event.id, event.version, command.tickets);
-        if (Number(updated.changes) !== 1) throw new VersionConflict();
-        return persistBooking(db, command, fingerprint, priceCents(db, event.id), bookedAt);
+        ).run(command.tickets, bookedAt, seen.id, seen.version, command.tickets);
+        if (Number(updated.changes) !== 1) {
+          const current = requireEvent(db, command.eventId);
+          if (current.version !== seen.version) throw new VersionConflict();
+          throw insufficientSeats(command.tickets, current.seatsAvailable);
+        }
+        return persistBooking(db, command, fingerprint, priceCents(db, seen.id), bookedAt);
       });
     } catch (error) {
       if (error instanceof VersionConflict || isBusy(error)) {
-        if (attempt === MAX_ATTEMPTS) {
-          throw new HttpError(409, 'Could not complete the booking because the event was updated at the same time. Please try again.');
-        }
+        if (attempt === attempts) throw giveUp(error, 'Could not complete the booking because the event was updated at the same time. Please try again.');
         continue;
       }
       throw error;
@@ -171,15 +183,16 @@ function bookOptimistic(db: DatabaseSync, clock: Clock, command: BookCommand): B
 
 function changeSeatsPessimistic(db: DatabaseSync, clock: Clock, eventId: number, seats: number): EventDto {
   const now = toIso(clock.now());
-  return withImmediateTransaction(db, () => {
+  return guardBusy(() => withImmediateTransaction(db, () => {
     const event = requireEvent(db, eventId);
     db.prepare(
       `UPDATE events
-       SET seats_available = seats_available + ?, version = version + 1, updated_at = ?
+       SET seats_available = seats_available + ?, seat_capacity = seat_capacity + ?,
+           version = version + 1, updated_at = ?
        WHERE id = ?`,
-    ).run(seats, now, event.id);
+    ).run(seats, seats, now, event.id);
     return requireEvent(db, event.id);
-  });
+  }));
 }
 
 function changeSeatsOptimistic(db: DatabaseSync, clock: Clock, eventId: number, seats: number): EventDto {
@@ -190,16 +203,17 @@ function changeSeatsOptimistic(db: DatabaseSync, clock: Clock, eventId: number, 
       return withImmediateTransaction(db, () => {
         const updated = db.prepare(
           `UPDATE events
-           SET seats_available = seats_available + ?, version = version + 1, updated_at = ?
+           SET seats_available = seats_available + ?, seat_capacity = seat_capacity + ?,
+               version = version + 1, updated_at = ?
            WHERE id = ? AND version = ?`,
-        ).run(seats, now, event.id, event.version);
+        ).run(seats, seats, now, event.id, event.version);
         if (Number(updated.changes) !== 1) throw new VersionConflict();
         return requireEvent(db, event.id);
       });
     } catch (error) {
       if ((error instanceof VersionConflict || isBusy(error)) && attempt < MAX_ATTEMPTS) continue;
       if (error instanceof VersionConflict || isBusy(error)) {
-        throw new HttpError(409, 'Could not add seats because the event was updated at the same time. Please try again.');
+        throw giveUp(error, 'Could not add seats because the event was updated at the same time. Please try again.');
       }
       throw error;
     }
@@ -209,12 +223,12 @@ function changeSeatsOptimistic(db: DatabaseSync, clock: Clock, eventId: number, 
 
 function cancelPessimistic(db: DatabaseSync, clock: Clock, command: CancelCommand): BookingDto {
   const cancelledAt = toIso(clock.now());
-  return withImmediateTransaction(db, () => {
+  return guardBusy(() => withImmediateTransaction(db, () => {
     const booking = requireOwnedCancellable(db, command.userId, command.bookingId, clock.now());
     markCancelled(db, booking.id, cancelledAt);
     restoreSeats(db, booking.event_id, booking.tickets, cancelledAt);
     return requireBooking(db, booking.id);
-  });
+  }));
 }
 
 function cancelOptimistic(db: DatabaseSync, clock: Clock, command: CancelCommand): BookingDto {
@@ -237,7 +251,7 @@ function cancelOptimistic(db: DatabaseSync, clock: Clock, command: CancelCommand
     } catch (error) {
       if ((error instanceof VersionConflict || isBusy(error)) && attempt < MAX_ATTEMPTS) continue;
       if (error instanceof VersionConflict || isBusy(error)) {
-        throw new HttpError(409, 'Could not cancel the booking because the event was updated at the same time. Please try again.');
+        throw giveUp(error, 'Could not cancel the booking because the event was updated at the same time. Please try again.');
       }
       throw error;
     }
@@ -389,6 +403,38 @@ function toBookingDto(row: BookingRow): BookingDto {
       seatsAvailable: row.seats_available,
     },
   };
+}
+
+function guardBusy<T>(work: () => T): T {
+  try {
+    return work();
+  } catch (error) {
+    if (isBusy(error)) throw new HttpError(503, BUSY_MESSAGE);
+    throw error;
+  }
+}
+
+function giveUp(error: unknown, conflictMessage: string): HttpError {
+  if (isBusy(error)) return new HttpError(503, BUSY_MESSAGE);
+  return new HttpError(409, conflictMessage);
+}
+
+function waitForPeers(gate: Int32Array | undefined): void {
+  if (!gate) return;
+  const party = Atomics.load(gate, 1);
+  const arrived = Atomics.add(gate, 0, 1) + 1;
+  if (arrived >= party) {
+    Atomics.store(gate, 2, 1);
+    Atomics.notify(gate, 2, party);
+    return;
+  }
+  const deadline = Date.now() + 10_000;
+  while (Atomics.load(gate, 2) === 0) {
+    if (Date.now() > deadline) {
+      throw new HttpError(503, BUSY_MESSAGE);
+    }
+    Atomics.wait(gate, 2, 0, 200);
+  }
 }
 
 function pause(ms: number | undefined): void {

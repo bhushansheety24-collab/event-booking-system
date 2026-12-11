@@ -29,6 +29,7 @@ function zodMessage(error: ZodError): string {
 
 export function errorHandler(error: unknown, _req: Request, res: Response, _next: NextFunction): void {
   if (error instanceof HttpError) {
+    if (error.status === 503) res.setHeader('Retry-After', '1');
     res.status(error.status).json({ error: error.message });
     return;
   }
