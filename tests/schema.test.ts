@@ -28,6 +28,7 @@ describe('normalized schema', () => {
     const columnNames = eventColumns.map((column) => column.name);
     expect(columnNames).toContain('category_id');
     expect(columnNames).toContain('version');
+    expect(columnNames).toContain('seat_capacity');
     expect(columnNames).not.toContain('category');
 
     const categories = context.db.prepare('SELECT name FROM categories ORDER BY name').all() as Array<{ name: string }>;
@@ -40,8 +41,8 @@ describe('normalized schema', () => {
     const insert = context.db.prepare(
       `INSERT INTO events (
          event_code, name, venue, category_id, starts_at, ticket_price_cents,
-         seats_available, version, created_at, updated_at
-       ) VALUES (?, 'Jazz', 'Hall', ?, '2026-07-01T18:00:00.000Z', 2500, 10, 1, '2026-06-01T12:00:00.000Z', '2026-06-01T12:00:00.000Z')`,
+         seats_available, seat_capacity, version, created_at, updated_at
+       ) VALUES (?, 'Jazz', 'Hall', ?, '2026-07-01T18:00:00.000Z', 2500, 10, 10, 1, '2026-06-01T12:00:00.000Z', '2026-06-01T12:00:00.000Z')`,
     );
     insert.run('JAZZ-01', category.id);
     expect(() => insert.run('JAZZ-01', category.id)).toThrow(/UNIQUE constraint failed/);

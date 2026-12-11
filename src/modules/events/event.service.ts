@@ -47,8 +47,8 @@ export function createEvent(db: DatabaseSync, clock: Clock, input: EventWrite): 
     const inserted = db.prepare(
       `INSERT INTO events (
          event_code, name, venue, category_id, starts_at, ticket_price_cents,
-         seats_available, version, created_at, updated_at
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
+         seats_available, seat_capacity, version, created_at, updated_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
     ).run(
       input.eventCode.trim(),
       input.name.trim(),
@@ -56,6 +56,7 @@ export function createEvent(db: DatabaseSync, clock: Clock, input: EventWrite): 
       categoryId,
       startsAt,
       price,
+      input.seatsAvailable,
       input.seatsAvailable,
       now,
       now,
