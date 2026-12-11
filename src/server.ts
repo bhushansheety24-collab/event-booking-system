@@ -7,6 +7,9 @@ import { migrate } from './db/migrate';
 import { isUniqueViolation } from './errors';
 
 const config = loadConfig();
+if (process.env.NODE_ENV === 'production' && config.jwtSecret === 'dev-only-change-me') {
+  throw new Error('JWT_SECRET must be changed when NODE_ENV is production');
+}
 const db = openDatabase(config.databasePath);
 migrate(db);
 seedAdmin();

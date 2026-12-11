@@ -76,6 +76,7 @@ describe('auth', () => {
     insertUser(context.db, { email: 'ada@example.com', password: 'password1', name: 'Ada', role: 'user' });
     const missing = await request(context.app).get('/api/events');
     expect(missing.status).toBe(401);
+    expect(missing.headers['x-content-type-options']).toBe('nosniff');
 
     const invalid = await request(context.app).get('/api/events').set('Authorization', 'Bearer not-a-token');
     expect(invalid.status).toBe(401);
