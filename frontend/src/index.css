@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --color-ink: #1c1915;
+  --color-paper: #f3efe6;
+  --color-card: #fffdf8;
+  --color-line: #e3dcd0;
+  --color-pine: #1e4a38;
+  --color-pine-dark: #143528;
+  --color-clay: #9c3b24;
+  --color-muted: #6f685e;
+  --color-moss: #e7f0ea;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.auth-shell {
+  background:
+    radial-gradient(ellipse 70% 45% at 0% 0%, rgb(30 74 56 / 0.1), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 100% 0%, rgb(156 59 36 / 0.08), transparent 50%),
+    var(--color-paper);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-pine);
+  outline-offset: 2px;
+}

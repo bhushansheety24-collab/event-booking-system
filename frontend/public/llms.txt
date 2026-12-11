@@ -1,0 +1,22 @@
+# Front Row
+
+> Front Row is a ticket desk for upcoming concerts, theatre, sports, and conferences. Signed-in guests book seats and can cancel before the event starts.
+
+Front Row is software for selling tickets. It does not publish a street address or opening hours, so it should not be described as a local business.
+
+## Pages
+
+- `/`: Public introduction. A signed-in guest sees upcoming events on this same address.
+- `/login`: Account login. Not intended for indexing.
+- `/register`: Create a guest account. Admin rights are not granted here.
+- `/bookings`: Tickets belonging to the signed-in guest.
+- `/admin`: Create, edit, and delete events. Administrators only.
+- `/events/{event-code}`: One event. The slug is that event's unique code in lowercase. Booking requires a signed-in account.
+
+## API
+
+The app calls `/api` on the same origin. Event and booking routes require `Authorization: Bearer`. There is no public event feed. Prices are Indian rupees. Events have no description or photo field in the API.
+
+## Domain
+
+Set `VITE_SITE_URL` to the public `https` origin, with no trailing slash, before a production build. Canonical URLs, `robots.txt`, and `sitemap.xml` use that origin. This repository does not configure DNS.

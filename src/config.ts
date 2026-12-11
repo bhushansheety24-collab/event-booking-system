@@ -8,7 +8,7 @@ export interface AppConfig {
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
-  const port = Number(env.PORT ?? 3000);
+  const port = Number(env.PORT ?? 3001);
   if (!Number.isInteger(port) || port < 1) {
     throw new Error('PORT must be a positive whole number');
   }
