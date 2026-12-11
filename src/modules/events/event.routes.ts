@@ -94,13 +94,14 @@ export function eventRouter(db: DatabaseSync, clock: Clock, jwtSecret: string): 
 
   router.post('/:id/book', catchErrors((req, res) => {
     const body = parseBody(bookSchema, req.body);
-    const booking = bookTickets(db, clock, {
+    const result = bookTickets(db, clock, {
       userId: (req as AuthenticatedRequest).user.id,
       eventId: routeId(req.params.id),
       tickets: body.tickets,
       lock: readLockMode(req.query.lock),
+      idempotencyKey: readIdempotencyKey(req.header('idempotency-key')),
     });
-    res.status(201).json({ booking });
+    res.status(result.replayed ? 200 : 201).json({ booking: result.booking });
   }));
 
   router.post('/:id/add-seats', requireAdmin, catchErrors((req, res) => {
@@ -122,6 +123,15 @@ function routeId(value: string | string[]): number {
     throw new HttpError(400, 'Event id must be a positive whole number');
   }
   return Number(raw);
+}
+
+function readIdempotencyKey(value: string | undefined): string | undefined {
+  if (value === undefined) return undefined;
+  const key = value.trim();
+  if (key.length < 1 || key.length > 255) {
+    throw new HttpError(400, 'Idempotency-Key must be between 1 and 255 characters');
+  }
+  return key;
 }
 
 function optionalText(value: unknown, field: string): string | undefined {

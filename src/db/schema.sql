@@ -89,3 +89,17 @@ CREATE TABLE IF NOT EXISTS bookings (
 
 CREATE INDEX IF NOT EXISTS idx_bookings_user ON bookings (user_id, booked_at);
 CREATE INDEX IF NOT EXISTS idx_bookings_event ON bookings (event_id);
+
+-- One key belongs to one user. The same key cannot create a second booking.
+-- request_hash is the fingerprint of event id + ticket count.
+CREATE TABLE IF NOT EXISTS idempotency_keys (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  idempotency_key TEXT NOT NULL,
+  request_hash TEXT NOT NULL,
+  booking_id INTEGER NOT NULL REFERENCES bookings(id),
+  created_at TEXT NOT NULL,
+  UNIQUE (user_id, idempotency_key)
+);
+
+CREATE INDEX IF NOT EXISTS idx_idempotency_booking ON idempotency_keys (booking_id);

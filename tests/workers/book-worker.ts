@@ -10,20 +10,22 @@ interface WorkerInput {
   lock: LockMode;
   now: string;
   raceDelayMs: number;
+  idempotencyKey?: string;
 }
 
 const input = workerData as WorkerInput;
 const db = openDatabase(input.databasePath);
 
 try {
-  const booking = bookTickets(db, { now: () => new Date(input.now) }, {
+  const result = bookTickets(db, { now: () => new Date(input.now) }, {
     userId: input.userId,
     eventId: input.eventId,
     tickets: input.tickets,
     lock: input.lock,
     raceDelayMs: input.raceDelayMs,
+    idempotencyKey: input.idempotencyKey,
   });
-  parentPort?.postMessage({ ok: true, bookingId: booking.id });
+  parentPort?.postMessage({ ok: true, bookingId: result.booking.id, replayed: result.replayed });
 } catch (error) {
   parentPort?.postMessage({
     ok: false,

@@ -5,6 +5,7 @@ import { fromCents } from '../../money';
 import type { EventDto } from '../events/event.mapper';
 import { requireEvent } from '../events/event.service';
 import { withImmediateTransaction } from '../../db/transaction';
+import { findReplayBookingId, requestFingerprint, storeIdempotencyKey } from './idempotency';
 import { type LockMode } from './lock-mode';
 
 export type { LockMode } from './lock-mode';
@@ -18,6 +19,13 @@ export interface BookCommand {
   lock: LockMode;
   /** Widens the gap between the seat read and the seat write. Tests use it to force a race. */
   raceDelayMs?: number;
+  /** When set, a repeat of the same booking returns the original row. */
+  idempotencyKey?: string;
+}
+
+export interface BookResult {
+  booking: BookingDto;
+  replayed: boolean;
 }
 
 export interface CancelCommand {
@@ -74,7 +82,7 @@ interface BookingRow {
  * still current. Pessimistic mode holds the write reservation for the whole
  * read-check-update so a second booking cannot decide from a stale seat count.
  */
-export function bookTickets(db: DatabaseSync, clock: Clock, command: BookCommand): BookingDto {
+export function bookTickets(db: DatabaseSync, clock: Clock, command: BookCommand): BookResult {
   if (command.lock === 'optimistic') return bookOptimistic(db, clock, command);
   return bookPessimistic(db, clock, command);
 }
@@ -97,9 +105,14 @@ export function listMyBookings(db: DatabaseSync, userId: number): BookingDto[] {
   return rows.map(toBookingDto);
 }
 
-function bookPessimistic(db: DatabaseSync, clock: Clock, command: BookCommand): BookingDto {
+function bookPessimistic(db: DatabaseSync, clock: Clock, command: BookCommand): BookResult {
   const bookedAt = toIso(clock.now());
+  const fingerprint = command.idempotencyKey
+    ? requestFingerprint(command.eventId, command.tickets)
+    : undefined;
   return withImmediateTransaction(db, () => {
+    const replay = takeReplay(db, command, fingerprint);
+    if (replay) return replay;
     const event = requireEvent(db, command.eventId);
     assertBookable(event, command.tickets, clock.now());
     pause(command.raceDelayMs);
@@ -111,30 +124,38 @@ function bookPessimistic(db: DatabaseSync, clock: Clock, command: BookCommand): 
     if (Number(updated.changes) !== 1) {
       throw insufficientSeats(command.tickets, event.seatsAvailable);
     }
-    const bookingId = insertBooking(db, command, priceCents(db, event.id), bookedAt);
-    return requireBooking(db, bookingId);
+    return persistBooking(db, command, fingerprint, priceCents(db, event.id), bookedAt);
   });
 }
 
-function bookOptimistic(db: DatabaseSync, clock: Clock, command: BookCommand): BookingDto {
+function bookOptimistic(db: DatabaseSync, clock: Clock, command: BookCommand): BookResult {
   const bookedAt = toIso(clock.now());
+  const fingerprint = command.idempotencyKey
+    ? requestFingerprint(command.eventId, command.tickets)
+    : undefined;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
     const event = requireEvent(db, command.eventId);
-    assertBookable(event, command.tickets, clock.now());
+    if (!command.idempotencyKey) {
+      assertBookable(event, command.tickets, clock.now());
+    }
     // The delay sits outside the write transaction on purpose. Two bookings can
     // both pass the check above, and only the version predicate decides the winner.
     pause(command.raceDelayMs);
     try {
-      const bookingId = withImmediateTransaction(db, () => {
+      return withImmediateTransaction(db, () => {
+        const replay = takeReplay(db, command, fingerprint);
+        if (replay) return replay;
+        if (command.idempotencyKey) {
+          assertBookable(event, command.tickets, clock.now());
+        }
         const updated = db.prepare(
           `UPDATE events
            SET seats_available = seats_available - ?, version = version + 1, updated_at = ?
            WHERE id = ? AND version = ? AND seats_available >= ?`,
         ).run(command.tickets, bookedAt, event.id, event.version, command.tickets);
         if (Number(updated.changes) !== 1) throw new VersionConflict();
-        return insertBooking(db, command, priceCents(db, event.id), bookedAt);
+        return persistBooking(db, command, fingerprint, priceCents(db, event.id), bookedAt);
       });
-      return requireBooking(db, bookingId);
     } catch (error) {
       if (error instanceof VersionConflict || isBusy(error)) {
         if (attempt === MAX_ATTEMPTS) {
@@ -246,6 +267,33 @@ function priceCents(db: DatabaseSync, eventId: number): number {
     | undefined;
   if (!row) throw new HttpError(404, 'Event not found');
   return row.ticket_price_cents;
+}
+
+function takeReplay(db: DatabaseSync, command: BookCommand, fingerprint: string | undefined): BookResult | undefined {
+  if (!command.idempotencyKey || !fingerprint) return undefined;
+  const bookingId = findReplayBookingId(db, command.userId, command.idempotencyKey, fingerprint);
+  if (bookingId === undefined) return undefined;
+  return { booking: requireBooking(db, bookingId), replayed: true };
+}
+
+function persistBooking(
+  db: DatabaseSync,
+  command: BookCommand,
+  fingerprint: string | undefined,
+  unitPriceCents: number,
+  bookedAt: string,
+): BookResult {
+  const bookingId = insertBooking(db, command, unitPriceCents, bookedAt);
+  if (command.idempotencyKey && fingerprint) {
+    storeIdempotencyKey(db, {
+      userId: command.userId,
+      idempotencyKey: command.idempotencyKey,
+      fingerprint,
+      bookingId,
+      createdAt: bookedAt,
+    });
+  }
+  return { booking: requireBooking(db, bookingId), replayed: false };
 }
 
 function insertBooking(db: DatabaseSync, command: BookCommand, unitPriceCents: number, bookedAt: string): number {
