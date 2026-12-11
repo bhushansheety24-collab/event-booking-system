@@ -54,6 +54,8 @@ CREATE TABLE IF NOT EXISTS events (
   starts_at TEXT NOT NULL,
   ticket_price_cents INTEGER NOT NULL CHECK (ticket_price_cents >= 0),
   seats_available INTEGER NOT NULL CHECK (seats_available >= 0),
+  -- Total seats the event can sell. seats_available is what remains.
+  seat_capacity INTEGER NOT NULL DEFAULT 0 CHECK (seat_capacity >= 0),
   version INTEGER NOT NULL DEFAULT 1 CHECK (version >= 1),
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
