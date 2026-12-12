@@ -1,0 +1,2 @@
+# Verbatim conversation exports: keep the original text, including trailing spaces.
+chatgpt/conversation-*.md -whitespace
