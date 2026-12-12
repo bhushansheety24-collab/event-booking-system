@@ -1,0 +1,28 @@
+
+> frontend@0.0.0 build
+> tsc -b && vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 42 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/robots.txt                          0.16 kB │ gzip:  0.12 kB
+dist/sitemap.xml                         0.22 kB │ gzip:  0.18 kB
+dist/index.html                          2.58 kB │ gzip:  0.76 kB
+dist/assets/index-Cez2k-On.css          21.15 kB │ gzip:  4.90 kB
+dist/assets/types-DgATRSoj.js            0.06 kB │ gzip:  0.08 kB
+dist/assets/Breadcrumbs-DaTR0C5i.js      0.58 kB │ gzip:  0.33 kB
+dist/assets/format-1ucvZVvl.js           0.58 kB │ gzip:  0.32 kB
+dist/assets/NotFoundPage-Dz0-QZJ1.js     0.96 kB │ gzip:  0.50 kB
+dist/assets/ui-DuCzpu4E.js               2.59 kB │ gzip:  1.07 kB
+dist/assets/HomePage-7J3TtUZf.js         2.85 kB │ gzip:  1.16 kB
+dist/assets/BookingDialog-BnI8IvXp.js    3.08 kB │ gzip:  1.34 kB
+dist/assets/EventPage-BNbC31Zz.js        4.04 kB │ gzip:  1.56 kB
+dist/assets/BookingsPage-CHXxH1HT.js     4.10 kB │ gzip:  1.46 kB
+dist/assets/EventsPage-Cfdg3SeB.js       5.65 kB │ gzip:  1.84 kB
+dist/assets/AuthPages-BUp3tSZU.js        5.88 kB │ gzip:  2.01 kB
+dist/assets/AdminPage-BjpWHsXR.js        8.90 kB │ gzip:  2.82 kB
+dist/assets/index-DQZzjV08.js          270.81 kB │ gzip: 86.33 kB
+
+✓ built in 230ms

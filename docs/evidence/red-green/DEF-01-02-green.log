@@ -1,0 +1,8 @@
+
+ RUN  v5.1.2 .
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 16 skipped (18)
+   Start at  08:43:04
+   Duration  1.06s (tests 77%, import 16%, transform 7%)

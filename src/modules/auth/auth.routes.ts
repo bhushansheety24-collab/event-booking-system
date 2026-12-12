@@ -12,7 +12,11 @@ const registerSchema = z.object({
   password: z
     .string()
     .min(8, 'Password must be at least 8 characters')
-    .max(72, 'Password must be at most 72 characters'),
+    .max(72, 'Password must be at most 72 characters')
+    // bcrypt only reads the first 72 bytes. Longer multibyte passwords would be truncated silently.
+    .refine((value) => value.length > 72 || Buffer.byteLength(value, 'utf8') <= 72, {
+      message: 'Password must be at most 72 bytes. Some characters use more than one byte.',
+    }),
 });
 
 const loginSchema = z.object({

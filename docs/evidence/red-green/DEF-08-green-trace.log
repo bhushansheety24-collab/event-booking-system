@@ -1,0 +1,3 @@
+history.state after redirect: {"usr":{"from":"/bookings"},"key":"9zcirrf6","idx":0}
+final URL: http://127.0.0.1:4173/bookings
+navigations: http://127.0.0.1:4173/bookings -> http://127.0.0.1:4173/bookings -> http://127.0.0.1:4173/login -> http://127.0.0.1:4173/bookings -> http://127.0.0.1:4173/bookings

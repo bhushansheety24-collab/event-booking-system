@@ -37,8 +37,31 @@ export function errorHandler(error: unknown, _req: Request, res: Response, _next
     res.status(400).json({ error: 'Request body must be valid JSON' });
     return;
   }
+  const bodyStatus = bodyParserClientStatus(error);
+  if (bodyStatus !== undefined) {
+    res.status(bodyStatus).json({ error: BODY_ERROR_MESSAGES[bodyStatus] ?? 'The request body could not be read' });
+    return;
+  }
   console.error(error);
   res.status(500).json({ error: 'Internal server error' });
+}
+
+const BODY_ERROR_MESSAGES: Record<number, string> = {
+  413: 'Request body is too large',
+  415: 'Request body encoding or charset is not supported',
+};
+
+/**
+ * express.json() reports oversized or unreadable bodies as errors that carry a
+ * 4xx `status` and a string `type` (for example 'entity.too.large').
+ * Those are client errors, so they must not become a 500.
+ */
+function bodyParserClientStatus(error: unknown): number | undefined {
+  if (typeof error !== 'object' || error === null) return undefined;
+  const candidate = error as { status?: unknown; type?: unknown };
+  if (typeof candidate.type !== 'string' || typeof candidate.status !== 'number') return undefined;
+  if (candidate.status < 400 || candidate.status > 499) return undefined;
+  return candidate.status;
 }
 
 export interface AuthUser {

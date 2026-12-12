@@ -27,6 +27,56 @@ Event booking application with an Express REST API and a React frontend. Account
 - React Router
 - Tailwind CSS
 
+## Application Screenshots
+
+These screenshots come from the running application: the API from this branch and the production build of the frontend, driven in Chromium. The events, the guest account (Asha Rao) and the bookings are sample data, entered through the app's own API and screens on a temporary database. Times are shown in India time. All 10 images are in [`docs/screenshots/`](docs/screenshots/).
+
+### Landing page
+
+![Landing page for signed-out visitors, with Log in and Create an account buttons](docs/screenshots/01-landing.png)
+
+### Create an account
+
+![Registration form filled in with a name, email and hidden password](docs/screenshots/02-register.png)
+
+### Log in
+
+![Login form with email and hidden password](docs/screenshots/03-login.png)
+
+### Events list
+
+Search, category, availability and date-sort filters. A sold-out event shows a disabled button.
+
+![Events list with five upcoming events, one of them sold out](docs/screenshots/04-events.png)
+
+### Event details
+
+![Details page for Monsoon Jazz Evening showing date, venue, price and seats left](docs/screenshots/05-event-details.png)
+
+### Booking dialog
+
+The dialog shows the total for the chosen number of tickets before the booking is sent.
+
+![Booking dialog with 2 tickets selected and a total of ₹2,998.00](docs/screenshots/06-booking-dialog.png)
+
+### Booking confirmed
+
+![Confirmation message "Booked 2 tickets for ₹2,998.00" and seats left reduced from 120 to 118](docs/screenshots/07-booking-confirmed.png)
+
+### My bookings
+
+One confirmed booking that can still be cancelled, and one cancelled booking.
+
+![My bookings table with one confirmed and one cancelled booking](docs/screenshots/08-my-bookings.png)
+
+### Admin: manage events
+
+![Admin page with the add-event form and a table of events with Edit, Add seats and Delete actions](docs/screenshots/09-admin-dashboard.png)
+
+### Mobile view (390 px wide)
+
+<img src="docs/screenshots/10-mobile-events.png" alt="Events list on a 390 px wide mobile screen" width="320">
+
 ## Backend architecture
 
 - `src/app.ts` creates the Express app, applies JSON parsing/security headers, mounts routes, and registers the shared error handler.
@@ -110,6 +160,8 @@ For `POST /api/events/:id/book`, a client may send an `Idempotency-Key` header (
 - `403` — authenticated but not allowed (for example, admin-only action or cancelling another user's booking).
 - `404` — resource not found.
 - `409` — conflict (duplicate event code, stale version/conflict, idempotency key reuse conflict, insufficient seats in conflict cases, etc.).
+- `413` — request body larger than the JSON parser's 100 kB limit.
+- `415` — request body sent in an unsupported encoding or charset.
 - `503` — temporary lock contention / database busy timeout (includes `Retry-After: 1` when booking/event locks cannot be acquired in time).
 
 Create-event body:
@@ -195,6 +247,7 @@ Notes:
 - Admin seeding runs on startup only when both `ADMIN_EMAIL` and `ADMIN_PASSWORD` are set. The admin password must be at least 8 characters.
 - When `NODE_ENV=production`, the API refuses to start if `JWT_SECRET` is still `dev-only-change-me`.
 - Registration always creates a normal user.
+- Registration passwords must be 8–72 characters and at most 72 bytes in UTF-8. bcrypt reads only the first 72 bytes, so a longer password would be cut short without warning.
 
 Frontend (`frontend/.env`, see `frontend/.env.example`):
 
@@ -236,7 +289,105 @@ The automated backend tests (Vitest, with Supertest for HTTP routes) use real SQ
 - Events (`tests/events.test.ts`): event creation/update/search/list/delete rules and validation.
 - Schema (`tests/schema.test.ts`): normalized schema constraints and expected columns/indexed behavior.
 
-Current verified result in this workspace (not a permanent test count): `8` test files passed, `35` tests passed (`npm test`), and `npm run typecheck` passed.
+A QA pass added six more test files. Each test title starts with an ID such as `AUTH-04` that the test report refers to.
+- `tests/qa-auth.test.ts` (13 tests): registration and login validation, the 72-byte password limit, token tampering and expiry, and admin-only actions.
+- `tests/qa-events.test.ts` (20 tests): event validation, listing, search filters, updates with version checks, deletion, and adding seats.
+- `tests/qa-bookings.test.ts` (21 tests): booking rules, idempotency replay and conflicts, and cancellation with both lock modes.
+- `tests/qa-concurrency.test.ts` (7 tests): multi-ticket races, simultaneous cancels, interleaved book and cancel, an HTTP burst, and `503` with `Retry-After` while another connection holds the write lock.
+- `tests/qa-integrity.test.ts` (10 tests): constraints, triggers, foreign keys, migrations, and the seat ledger checked against the database file.
+- `tests/qa-api-security.test.ts` (19 tests): JSON error contract, body limits, headers, CORS, route ids, and startup configuration.
+
+### Verified results
+
+Recorded on 2026-12-12 on Linux with Node.js v22.23.5. The logs are in `docs/evidence/`.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Backend tests | `npm test` | 14 files passed; 121 passed, 4 expected failures (125 tests) |
+| Type check | `npm run typecheck` | Passed, no errors |
+| Frontend build | `cd frontend && npm run build` | Passed |
+| Frontend lint | `cd frontend && npm run lint` | Passed: 0 errors, 8 warnings (all present before the QA pass) |
+| Browser end-to-end | `node tests/e2e/frontend.e2e.mjs` | 42 of 42 checks passed in Chromium at desktop, tablet, and mobile sizes |
+| Dependency audit | `npm audit` (root and `frontend/`) | 0 vulnerabilities |
+
+The 4 expected failures are tests written with `it.fails()`. Each one asserts the correct behaviour for a known open defect, so it fails until the defect is fixed. When a fix lands, change `it.fails()` to `it()`.
+
+### Test report
+
+Open [`docs/test-report.html`](docs/test-report.html) in a browser. It is a single file that works offline. It lists 174 test cases with search, filters, expandable details, and export to CSV or JSON. The 174 are catalog cases, not individual tests: the 125 Vitest tests and 42 browser checks map onto them, and some tests count toward more than one case. [`docs/testing-notes.md`](docs/testing-notes.md#how-the-counts-relate) explains how the numbers relate.
+
+| Total | Passed | Failed | Blocked | Not run | Not applicable | Pass rate |
+| --- | --- | --- | --- | --- | --- | --- |
+| 174 | 156 | 5 | 0 | 4 | 9 | 96.9% |
+
+The pass rate is passed ÷ (passed + failed), so it excludes the 13 cases that were not run or do not apply. The 5 failures are open defects, and the 9 not-applicable cases cover features the app does not have, such as logout that revokes the token, pagination, refunds, and rate limiting. The 4 cases not run need tools or devices outside this setup: a load benchmark, other browser engines, an assistive-technology audit, and real phones.
+
+- [`docs/test-results.json`](docs/test-results.json) holds the data the report is built from.
+- [`docs/test-cases.md`](docs/test-cases.md) lists every case as a table.
+- [`docs/testing-notes.md`](docs/testing-notes.md) covers method, conventions, and limits.
+
+To rebuild all three files after a new run, use `node docs/scripts/build-report.mjs`.
+
+Defects fixed during the QA pass:
+
+| ID | Defect |
+| --- | --- |
+| DEF-01 | A request body over 100 kB returned `500` instead of `413`. |
+| DEF-02 | An unsupported charset returned `500` instead of `415`. |
+| DEF-04 | A password over 72 bytes was cut short by bcrypt without warning, so a different password sharing those bytes could log in. |
+| DEF-08 | After logging in, the user went to the home page instead of the protected page they had asked for. |
+
+Open defects, each covered by an expected-failure test or a screenshot review:
+
+| ID | Defect |
+| --- | --- |
+| DEF-03 | A valid token for a user who no longer exists causes a `500` when booking instead of a `401`. |
+| DEF-05 | Event dates are parsed leniently: `"1"` becomes 1 January 2001, in the server's time zone. |
+| DEF-06 | Seat capacity has no upper bound (`1e300` is accepted). |
+| DEF-07 | Unknown `/api` routes return Express's HTML 404 page instead of JSON. |
+| DEF-09 | My bookings shows an empty table header under "No bookings yet". |
+
+### Browser end-to-end tests
+
+`tests/e2e/frontend.e2e.mjs` drives the built frontend with Playwright in Chromium. It is not part of `npm test`. It creates users, events, and bookings, so point it at a throwaway database.
+
+1. Start the API on a temporary database:
+
+```bash
+PORT=3001 JWT_SECRET=e2e-only-secret DATABASE_PATH=/tmp/e2e.sqlite ADMIN_EMAIL=admin@e2e.test ADMIN_PASSWORD=AdminPass123 npm start
+```
+
+2. In a second terminal, build and serve the frontend:
+
+```bash
+cd frontend && npm run build && API_PORT=3001 npx vite preview --port 4173
+```
+
+3. In a third terminal, run the checks:
+
+```bash
+BASE_URL=http://127.0.0.1:4173 ADMIN_EMAIL=admin@e2e.test ADMIN_PASSWORD=AdminPass123 OUT_DIR=/tmp/e2e-out node tests/e2e/frontend.e2e.mjs
+```
+
+The script needs the `playwright` package and a Chromium browser. It writes `e2e-results.json` and screenshots to `OUT_DIR`. Delete the temporary database when you are done.
+
+### Screenshots
+
+These come from the browser run. All 24 are in [`docs/evidence/screenshots/`](docs/evidence/screenshots/).
+
+| Screen | Screenshot |
+| --- | --- |
+| Landing page | [fe01-landing-desktop.png](docs/evidence/screenshots/fe01-landing-desktop.png) |
+| Events list | [fe13-events-desktop.png](docs/evidence/screenshots/fe13-events-desktop.png) |
+| Event details | [fe19-event-details.png](docs/evidence/screenshots/fe19-event-details.png) |
+| Booking dialog validation | [fe22-booking-dialog-validation.png](docs/evidence/screenshots/fe22-booking-dialog-validation.png) |
+| Booking confirmed | [fe23-booking-confirmed.png](docs/evidence/screenshots/fe23-booking-confirmed.png) |
+| Booking cancelled | [fe27-booking-cancelled.png](docs/evidence/screenshots/fe27-booking-cancelled.png) |
+| Admin dashboard | [fe33-admin-dashboard.png](docs/evidence/screenshots/fe33-admin-dashboard.png) |
+| Error state | [fe31-error-state.png](docs/evidence/screenshots/fe31-error-state.png) |
+| Mobile events (390 px) | [fe-mobile-events.png](docs/evidence/screenshots/fe-mobile-events.png) |
+| Tablet admin (820 px) | [fe-tablet-admin.png](docs/evidence/screenshots/fe-tablet-admin.png) |
+| Empty bookings (DEF-09) | [fe12-bookings-empty.png](docs/evidence/screenshots/fe12-bookings-empty.png) |
 
 ## My AI Usage
 
@@ -247,3 +398,35 @@ I used Grok 4.7 through Cursor as a development assistant while working on this 
 - I reviewed the generated changes, adjusted them where needed, and verified functionality myself by running the application and executing project checks/tests (including `npm run typecheck` and `npm test`).
 
 AI was useful for speeding up drafts and exploring edge cases, but I did not treat generated output as automatically correct. I used the actual code behavior, SQLite constraints/errors, and test results as the final check. I am not claiming that every feature was developed test-first.
+
+### Claude Code (QA and testing pass)
+
+After the original submission, I used Claude Code, Anthropic's coding agent, for a separate QA and testing pass on the `testing-and-test-report` branch. I set the scope and the rules: work only on that branch, keep the application's behaviour, report no result that was not actually run, and commit or push nothing without my approval. I reviewed the results before approving the README changes.
+
+In that pass, Claude Code:
+
+- Read the source code and wrote a test plan of 174 catalog cases covering authentication, events, booking, concurrency, idempotency, cancellation, database integrity, the frontend, and API security. Features the app does not have are marked not applicable, and checks it could not perform are marked not run.
+- Added 90 Vitest tests in six `tests/qa-*.test.ts` files plus a worker helper, and a Playwright browser script (`tests/e2e/frontend.e2e.mjs`) with 42 checks. It ran these with the existing 35 tests, the type check, the frontend build, lint, and `npm audit`.
+- Found nine defects through exploratory requests and the new tests.
+  - It fixed four with small changes to `src/http.ts`, `src/modules/auth/auth.routes.ts`, and `frontend/src/pages/AuthPages.tsx`. Each fix was shown failing before the change and passing after it.
+  - The other five are open and documented, each with an expected-failure test or a screenshot.
+- Broke the code on purpose four times to confirm that the new tests catch regressions; a test failed each time.
+- Wrote the report generator and produced `docs/test-report.html`, `docs/test-results.json`, `docs/test-cases.md`, and `docs/testing-notes.md`.
+- Drafted the README changes from that pass: the `413` and `415` status codes, the password byte limit, the Testing section, and this Claude Code entry.
+
+Limits of that pass:
+
+- The three manual test cases are Claude Code's review of screenshots from the browser run. No person and no physical device was involved.
+- Every reported status comes from a recorded run, and the logs are in `docs/evidence/`.
+- Claude Code did not write the original application; that was the earlier work described above.
+
+### ChatGPT (guidance, debugging help, and documentation)
+
+I also used ChatGPT as an assistant during the project. I used it for:
+
+- general guidance on approaching the project;
+- help debugging problems I ran into;
+- improving the README;
+- preparing for the assessment.
+
+The share links for these ChatGPT conversations are in [`prompts/chatgpt/share-links.md`](prompts/chatgpt/share-links.md).

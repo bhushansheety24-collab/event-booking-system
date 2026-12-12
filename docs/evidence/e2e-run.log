@@ -1,0 +1,44 @@
+PASS FE-01 Landing page offers log in and registration to an anonymous visitor
+PASS FE-02 Protected pages redirect an anonymous visitor to /login
+PASS FE-03 Custom 404 page renders for an unknown address
+PASS FE-04 Registration form shows inline errors for empty fields without calling the API
+PASS FE-05 Registration form rejects a malformed email and a short password
+PASS FE-06 Password visibility toggle switches the input type
+PASS FE-07 Successful registration signs the user in and lands on the events list
+PASS FE-08 Log out clears the session and returns to the landing page
+PASS FE-09 Registering an existing email shows the server error message
+PASS FE-10 Login with a wrong password shows "Invalid email or password"
+PASS FE-11 Login returns the user to the protected page they asked for
+PASS FE-12 My bookings shows an empty state when the user has no bookings
+PASS FE-13 Events list shows upcoming seeded events and hides started ones
+PASS FE-14 Search by name filters the list (debounced)
+PASS FE-15 Category filter shows only that category
+PASS FE-16 Availability filter "Sold out" shows the sold-out event with a disabled button
+PASS FE-17 Sort "Latest first" reverses the date order
+PASS FE-18 A search with no matches shows the empty state
+PASS FE-19 Event details page shows venue, price, and seats for the event code in the URL
+PASS FE-20 Event details page shows "Event not found" for an unknown code
+PASS FE-21 A started event opened directly shows a disabled "Already started" button
+PASS FE-22 Booking dialog recalculates the total and validates the ticket count
+PASS FE-23 Confirming 2 tickets shows a confirmation and the seat count drops from 5 to 3
+PASS FE-24 Double-clicking "Confirm booking" creates only one booking
+PASS FE-25 "Retry same request" after a lost response replays the original booking instead of booking twice
+PASS FE-26 My bookings lists the bookings with totals and Confirmed status
+PASS FE-27 Cancelling a booking asks for confirmation, marks it cancelled, and returns the seats
+PASS FE-28 A normal user who opens /admin sees "Admins only" and no Admin link
+PASS FE-29 An invalid stored token is cleared after the API answers 401, logging the user out
+PASS FE-30 Events page shows a loading skeleton while the API is slow
+PASS FE-31 Events page shows the server error message when the API fails
+PASS FE-32 A network failure shows the "Network error" message
+PASS FE-33 Admin sees the Admin link and the Manage events table, including started events
+PASS FE-34 Admin form validates the event code and required fields before calling the API
+PASS FE-35 Admin creates an event and it appears in the table
+PASS FE-36 Admin creating a duplicate event code sees the 409 message
+PASS FE-37 Admin edits an event price and sees "Event updated."
+PASS FE-38 Admin adds seats through the dialog and the count increases
+PASS FE-39 Admin deletes an event without bookings after confirming
+PASS FE-40 Deleting an event that has bookings shows the server refusal inside the dialog
+PASS FE-41 No horizontal page overflow at 390px on landing, events, bookings, admin
+PASS FE-42 No horizontal page overflow at 820px on landing, events, bookings, admin
+
+42/42 passed, 8 console errors
