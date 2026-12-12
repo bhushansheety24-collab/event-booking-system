@@ -23,7 +23,7 @@ export function LoginPage() {
   const [pending, setPending] = useState(false)
   const submitting = useRef(false)
 
-  if (user) return <Navigate to="/" replace />
+  if (user) return <Navigate to={from} replace />
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()

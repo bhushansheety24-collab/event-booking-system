@@ -1,0 +1,40 @@
+{
+  "recordedFrom": "exit codes captured by the final verification run on 2026-12-12 after the review fixes (see the *.log files beside this file)",
+  "backendTests": {
+    "command": "npx vitest run (npm test)",
+    "exitCode": 0,
+    "summary": "121 passed | 4 expected fail (125)",
+    "files": "14 passed (14)",
+    "log": "evidence/backend-tests.log"
+  },
+  "backendTypecheck": {
+    "command": "npm run typecheck (tsc --noEmit)",
+    "exitCode": 0,
+    "summary": "no type errors",
+    "log": "evidence/typecheck.log"
+  },
+  "frontendBuild": {
+    "command": "cd frontend && npm run build (tsc -b && vite build)",
+    "exitCode": 0,
+    "summary": "✓ built in 230ms",
+    "log": "evidence/frontend-build.log"
+  },
+  "frontendLint": {
+    "command": "cd frontend && npm run lint (oxlint)",
+    "exitCode": 0,
+    "summary": "0 errors, 8 warnings (same 8 warnings as the baseline run)",
+    "log": "evidence/frontend-lint.log"
+  },
+  "npmAudit": {
+    "command": "npm audit (root and frontend)",
+    "exitCode": 0,
+    "summary": "found 0 vulnerabilities in both packages",
+    "log": "evidence/npm-audit.log"
+  },
+  "gitDiffCheck": {
+    "command": "git diff --check",
+    "exitCode": 0,
+    "summary": "no whitespace errors in tracked changes; new files checked separately for trailing whitespace",
+    "log": null
+  }
+}

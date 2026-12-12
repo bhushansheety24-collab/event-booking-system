@@ -1,0 +1,317 @@
+{
+  "tool": "playwright-chromium",
+  "baseUrl": "http://127.0.0.1:4173",
+  "finishedAt": "2026-12-12T09:14:58.856Z",
+  "run": "MXK77PRO",
+  "totals": {
+    "total": 42,
+    "passed": 42,
+    "failed": 0
+  },
+  "consoleErrors": [
+    "http://127.0.0.1:4173/register :: Failed to load resource: the server responded with a status of 409 (Conflict)",
+    "http://127.0.0.1:4173/login :: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "http://127.0.0.1:4173/events/cup-mxk77pro :: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "http://127.0.0.1:4173/bookings :: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "http://127.0.0.1:4173/ :: Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "http://127.0.0.1:4173/bookings :: Failed to load resource: net::ERR_FAILED",
+    "http://127.0.0.1:4173/admin :: Failed to load resource: the server responded with a status of 409 (Conflict)",
+    "http://127.0.0.1:4173/admin :: Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ],
+  "results": [
+    {
+      "id": "FE-01",
+      "title": "Landing page offers log in and registration to an anonymous visitor",
+      "status": "PASS",
+      "detail": "screenshots/fe01-landing-desktop.png",
+      "durationMs": 845
+    },
+    {
+      "id": "FE-02",
+      "title": "Protected pages redirect an anonymous visitor to /login",
+      "status": "PASS",
+      "detail": "All three routes redirected to /login",
+      "durationMs": 120
+    },
+    {
+      "id": "FE-03",
+      "title": "Custom 404 page renders for an unknown address",
+      "status": "PASS",
+      "detail": "screenshots/fe03-not-found.png (HTTP 200)",
+      "durationMs": 384
+    },
+    {
+      "id": "FE-04",
+      "title": "Registration form shows inline errors for empty fields without calling the API",
+      "status": "PASS",
+      "detail": "screenshots/fe04-register-validation.png",
+      "durationMs": 519
+    },
+    {
+      "id": "FE-05",
+      "title": "Registration form rejects a malformed email and a short password",
+      "status": "PASS",
+      "detail": "",
+      "durationMs": 92
+    },
+    {
+      "id": "FE-06",
+      "title": "Password visibility toggle switches the input type",
+      "status": "PASS",
+      "detail": "",
+      "durationMs": 103
+    },
+    {
+      "id": "FE-07",
+      "title": "Successful registration signs the user in and lands on the events list",
+      "status": "PASS",
+      "detail": "",
+      "durationMs": 1065
+    },
+    {
+      "id": "FE-08",
+      "title": "Log out clears the session and returns to the landing page",
+      "status": "PASS",
+      "detail": "",
+      "durationMs": 24
+    },
+    {
+      "id": "FE-09",
+      "title": "Registering an existing email shows the server error message",
+      "status": "PASS",
+      "detail": "",
+      "durationMs": 571
+    },
+    {
+      "id": "FE-10",
+      "title": "Login with a wrong password shows \"Invalid email or password\"",
+      "status": "PASS",
+      "detail": "screenshots/fe10-login-error.png",
+      "durationMs": 629
+    },
+    {
+      "id": "FE-11",
+      "title": "Login returns the user to the protected page they asked for",
+      "status": "PASS",
+      "detail": "",
+      "durationMs": 1274
+    },
+    {
+      "id": "FE-12",
+      "title": "My bookings shows an empty state when the user has no bookings",
+      "status": "PASS",
+      "detail": "screenshots/fe12-bookings-empty.png (table header cells rendered under the empty state: 7)",
+      "durationMs": 65
+    },
+    {
+      "id": "FE-13",
+      "title": "Events list shows upcoming seeded events and hides started ones",
+      "status": "PASS",
+      "detail": "screenshots/fe13-events-desktop.png",
+      "durationMs": 865
+    },
+    {
+      "id": "FE-14",
+      "title": "Search by name filters the list (debounced)",
+      "status": "PASS",
+      "detail": "",
+      "durationMs": 347
+    },
+    {
+      "id": "FE-15",
+      "title": "Category filter shows only that category",
+      "status": "PASS",
+      "detail": "",
+      "durationMs": 359
+    },
+    {
+      "id": "FE-16",
+      "title": "Availability filter \"Sold out\" shows the sold-out event with a disabled button",
+      "status": "PASS",
+      "detail": "",
+      "durationMs": 18
+    },
+    {
+      "id": "FE-17",
+      "title": "Sort \"Latest first\" reverses the date order",
+      "status": "PASS",
+      "detail": "",
+      "durationMs": 19
+    },
+    {
+      "id": "FE-18",
+      "title": "A search with no matches shows the empty state",
+      "status": "PASS",
+      "detail": "screenshots/fe18-events-empty.png",
+      "durationMs": 1632
+    },
+    {
+      "id": "FE-19",
+      "title": "Event details page shows venue, price, and seats for the event code in the URL",
+      "status": "PASS",
+      "detail": "screenshots/fe19-event-details.png",
+      "durationMs": 835
+    },
+    {
+      "id": "FE-20",
+      "title": "Event details page shows \"Event not found\" for an unknown code",
+      "status": "PASS",
+      "detail": "",
+      "durationMs": 841
+    },
+    {
+      "id": "FE-21",
+      "title": "A started event opened directly shows a disabled \"Already started\" button",
+      "status": "PASS",
+      "detail": "",
+      "durationMs": 343
+    },
+    {
+      "id": "FE-22",
+      "title": "Booking dialog recalculates the total and validates the ticket count",
+      "status": "PASS",
+      "detail": "screenshots/fe22-booking-dialog-validation.png",
+      "durationMs": 1052
+    },
+    {
+      "id": "FE-23",
+      "title": "Confirming 2 tickets shows a confirmation and the seat count drops from 5 to 3",
+      "status": "PASS",
+      "detail": "screenshots/fe23-booking-confirmed.png",
+      "durationMs": 130
+    },
+    {
+      "id": "FE-24",
+      "title": "Double-clicking \"Confirm booking\" creates only one booking",
+      "status": "PASS",
+      "detail": "bookings before=1, after=2",
+      "durationMs": 114
+    },
+    {
+      "id": "FE-25",
+      "title": "\"Retry same request\" after a lost response replays the original booking instead of booking twice",
+      "status": "PASS",
+      "detail": "bookings before=2, after=3",
+      "durationMs": 653
+    },
+    {
+      "id": "FE-26",
+      "title": "My bookings lists the bookings with totals and Confirmed status",
+      "status": "PASS",
+      "detail": "screenshots/fe26-my-bookings.png",
+      "durationMs": 858
+    },
+    {
+      "id": "FE-27",
+      "title": "Cancelling a booking asks for confirmation, marks it cancelled, and returns the seats",
+      "status": "PASS",
+      "detail": "screenshots/fe27-booking-cancelled.png",
+      "durationMs": 152
+    },
+    {
+      "id": "FE-28",
+      "title": "A normal user who opens /admin sees \"Admins only\" and no Admin link",
+      "status": "PASS",
+      "detail": "",
+      "durationMs": 40
+    },
+    {
+      "id": "FE-29",
+      "title": "An invalid stored token is cleared after the API answers 401, logging the user out",
+      "status": "PASS",
+      "detail": "",
+      "durationMs": 333
+    },
+    {
+      "id": "FE-30",
+      "title": "Events page shows a loading skeleton while the API is slow",
+      "status": "PASS",
+      "detail": "screenshots/fe30-loading-skeleton.png",
+      "durationMs": 2310
+    },
+    {
+      "id": "FE-31",
+      "title": "Events page shows the server error message when the API fails",
+      "status": "PASS",
+      "detail": "screenshots/fe31-error-state.png",
+      "durationMs": 484
+    },
+    {
+      "id": "FE-32",
+      "title": "A network failure shows the \"Network error\" message",
+      "status": "PASS",
+      "detail": "",
+      "durationMs": 427
+    },
+    {
+      "id": "FE-33",
+      "title": "Admin sees the Admin link and the Manage events table, including started events",
+      "status": "PASS",
+      "detail": "screenshots/fe33-admin-dashboard.png",
+      "durationMs": 898
+    },
+    {
+      "id": "FE-34",
+      "title": "Admin form validates the event code and required fields before calling the API",
+      "status": "PASS",
+      "detail": "",
+      "durationMs": 109
+    },
+    {
+      "id": "FE-35",
+      "title": "Admin creates an event and it appears in the table",
+      "status": "PASS",
+      "detail": "",
+      "durationMs": 118
+    },
+    {
+      "id": "FE-36",
+      "title": "Admin creating a duplicate event code sees the 409 message",
+      "status": "PASS",
+      "detail": "",
+      "durationMs": 103
+    },
+    {
+      "id": "FE-37",
+      "title": "Admin edits an event price and sees \"Event updated.\"",
+      "status": "PASS",
+      "detail": "",
+      "durationMs": 122
+    },
+    {
+      "id": "FE-38",
+      "title": "Admin adds seats through the dialog and the count increases",
+      "status": "PASS",
+      "detail": "",
+      "durationMs": 114
+    },
+    {
+      "id": "FE-39",
+      "title": "Admin deletes an event without bookings after confirming",
+      "status": "PASS",
+      "detail": "",
+      "durationMs": 102
+    },
+    {
+      "id": "FE-40",
+      "title": "Deleting an event that has bookings shows the server refusal inside the dialog",
+      "status": "PASS",
+      "detail": "screenshots/fe40-admin-delete-refused.png",
+      "durationMs": 240
+    },
+    {
+      "id": "FE-41",
+      "title": "No horizontal page overflow at 390px on landing, events, bookings, admin",
+      "status": "PASS",
+      "detail": "screenshots/fe-mobile-landing.png, screenshots/fe-mobile-events.png, screenshots/fe-mobile-bookings.png, screenshots/fe-mobile-admin.png",
+      "durationMs": 4113
+    },
+    {
+      "id": "FE-42",
+      "title": "No horizontal page overflow at 820px on landing, events, bookings, admin",
+      "status": "PASS",
+      "detail": "screenshots/fe-tablet-landing.png, screenshots/fe-tablet-events.png, screenshots/fe-tablet-bookings.png, screenshots/fe-tablet-admin.png",
+      "durationMs": 4605
+    }
+  ]
+}

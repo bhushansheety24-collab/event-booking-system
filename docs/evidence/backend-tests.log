@@ -1,0 +1,509 @@
+
+ RUN  v5.1.2 .
+
+(node:8008) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/qa-bookings.test.ts (21 tests) 10341ms
+   ✓ QA: bookings, idempotency, and cancellation (21)
+     ✓ BKG-01 rejects a missing, null, string, or non-object tickets value 564ms
+     ✓ BKG-02 calculates the total in cents without floating-point drift 488ms
+     ✓ BKG-03 books the exact number of remaining seats, then reports sold out 512ms
+     ✓ BKG-04 rejects more tickets than remain with both lock modes and keeps seats unchanged 498ms
+     ✓ BKG-05 refuses a booking for a started event with the optimistic lock as well 488ms
+     ✓ BKG-06 records the booking against the user in the token and nobody else 481ms
+     ✓ BKG-07 lists my bookings newest first with the event summary and booking fields 473ms
+     ✓ BKG-08 keeps the unit price snapshot for a replayed booking after the price changes 484ms
+     ✓ IDEM-01 rejects a blank or over-long Idempotency-Key without booking 474ms
+     ✓ IDEM-02 returns 409 when a key is reused for a different event 495ms
+     ✓ IDEM-03 replays the original booking with the optimistic lock too 481ms
+     ✓ IDEM-04 replays the stored booking even after the event has sold out 493ms
+     ✓ IDEM-05 replays the cancelled booking instead of booking again after cancellation 489ms
+     ✓ IDEM-06 does not store a key when the booking itself fails, so the key can be used later 488ms
+     ✓ IDEM-07 replays many sequential repeats without creating more bookings 506ms
+     ✓ CAN-01 returns 404 when cancelling a booking that does not exist 493ms
+     ✓ CAN-02 forbids an admin from cancelling another user's booking and leaves it confirmed 493ms
+     ✓ CAN-03 restores exactly the cancelled ticket count and stamps cancelledAt (pessimistic) 480ms
+     ✓ CAN-03 restores exactly the cancelled ticket count and stamps cancelledAt (optimistic) 494ms
+     ✓ CAN-04 does not change seats or status when a second cancel is refused 485ms
+     ✓ CAN-05 lets released seats be sold again up to capacity and no further 481ms
+(node:8022) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8022) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8022) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8022) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8022) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8022) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8022) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8022) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8022) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8022) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8022) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8022) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8022) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8022) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8022) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8022) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8022) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8022) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8022) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8022) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/qa-concurrency.test.ts (7 tests) 10395ms
+   ✓ QA: seat capacity under concurrency (7)
+     ✓ CONC-01 multi-ticket race: 4 buyers want 2 of 5 seats each, exactly 2 succeed (pessimistic) 1017ms
+     ✓ CONC-01 multi-ticket race: 4 buyers want 2 of 5 seats each, exactly 2 succeed (optimistic) 836ms
+     ✓ CONC-02 two simultaneous cancels of one booking: one succeeds, seats are restored once (pessimistic) 442ms
+     ✓ CONC-02 two simultaneous cancels of one booking: one succeeds, seats are restored once (optimistic) 427ms
+     ✓ CONC-03 interleaved bookings and cancellations keep seats_available + sold = capacity 1102ms
+     ✓ CONC-04 a burst of 20 simultaneous HTTP booking requests sells exactly 5 seats 3354ms
+     ✓ CONC-05 over HTTP: a held write lock yields 503 + Retry-After for book, cancel and add-seats, and a retry succeeds after release 3216ms
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/concurrency.test.ts (6 tests) 8321ms
+   ✓ concurrent bookings (6)
+     ✓ does not oversell the last seats under pessimistic locking 2044ms
+     ✓ does not oversell the last seats under optimistic locking 1873ms
+     ✓ lets exactly one of 50 buyers take a single seat under pessimistic locking 1971ms
+     ✓ lets exactly one of 50 buyers take a single seat under optimistic locking 1685ms
+     ✓ rejects a second user after the only seat is already booked 472ms
+(node:8192) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/qa-events.test.ts (20 tests) 6605ms
+   ✓ QA: event management (20)
+     ✓ EVT-01 rejects negative, fractional, and non-numeric seat capacity 386ms
+     ✓ EVT-02 accepts zero seat capacity and refuses every booking for it 326ms
+     ✓ EVT-03 rejects an unparseable event date 322ms
+     ✓ EVT-04 [DEF-05] rejects an ambiguous non-ISO event date such as "1" 330ms
+     ✓ EVT-05 stores the event time normalised to UTC ISO-8601 329ms
+     ✓ EVT-06 rejects each missing required field 331ms
+     ✓ EVT-07 enforces event code format and name and venue length limits 327ms
+     ✓ EVT-08 validates ticket price: non-negative, at most two decimals, within the maximum 325ms
+     ✓ EVT-09 [DEF-06] rejects an unrealistically large seat capacity 313ms
+     ✓ EVT-10 lists upcoming events ordered by start time, excluding started events 373ms
+     ✓ EVT-11 returns an empty list when there are no upcoming events 321ms
+     ✓ EVT-12 finds one event by code through search with from=1970-01-01 (how the event page loads it) 322ms
+     ✓ EVT-13 search is case-insensitive and treats % and _ literally 330ms
+     ✓ EVT-14 rejects invalid search parameters with 400 325ms
+     ✓ EVT-15 returns an empty result for a search with no matches 322ms
+     ✓ EVT-16 returns 404 when updating or deleting an event that does not exist 320ms
+     ✓ EVT-17 validates update payloads and leaves the event unchanged on failure 331ms
+     ✓ EVT-18 update changes only the fields sent, bumps the version, and keeps seats 319ms
+     ✓ EVT-19 refuses to delete an event whose only booking was cancelled (current rule: any booking blocks delete) 329ms
+     ✓ EVT-20 rejects add-seats values that are not whole numbers of at least 1 323ms
+(node:8199) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | tests/qa-api-security.test.ts > QA: API contract and security > API-10 hides internal error details behind a generic 500 message
+Error: FOREIGN KEY constraint failed
+    at insertBooking (./src/modules/bookings/booking.service.ts:319:5)
+    at persistBooking (./src/modules/bookings/booking.service.ts:300:21)
+    at ./src/modules/bookings/booking.service.ts:135:12
+    at withImmediateTransaction (./src/db/transaction.ts:12:20)
+    at ./src/modules/bookings/booking.service.ts:121:26
+    at guardBusy (./src/modules/bookings/booking.service.ts:410:12)
+    at bookPessimistic (./src/modules/bookings/booking.service.ts:121:10)
+    at bookTickets (./src/modules/bookings/booking.service.ts:95:10)
+    at ./src/modules/events/event.routes.ts:97:20
+    at ./src/http.ts:8:22 {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 787,
+  errstr: 'constraint failed'
+}
+
+stderr | tests/qa-api-security.test.ts > QA: API contract and security > API-11 [DEF-03] returns 401 (not 500) when a valid token names a user that no longer exists
+Error: FOREIGN KEY constraint failed
+    at insertBooking (./src/modules/bookings/booking.service.ts:319:5)
+    at persistBooking (./src/modules/bookings/booking.service.ts:300:21)
+    at ./src/modules/bookings/booking.service.ts:135:12
+    at withImmediateTransaction (./src/db/transaction.ts:12:20)
+    at ./src/modules/bookings/booking.service.ts:121:26
+    at guardBusy (./src/modules/bookings/booking.service.ts:410:12)
+    at bookPessimistic (./src/modules/bookings/booking.service.ts:121:10)
+    at bookTickets (./src/modules/bookings/booking.service.ts:95:10)
+    at ./src/modules/events/event.routes.ts:97:20
+    at ./src/http.ts:8:22 {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 787,
+  errstr: 'constraint failed'
+}
+
+ ✓ tests/qa-api-security.test.ts (19 tests) 5700ms
+   ✓ QA: API contract and security (15)
+     ✓ API-01 returns 400 with a JSON error for malformed JSON 364ms
+     ✓ API-02 returns 400 when the body is not a JSON object 326ms
+     ✓ API-03 rejects an oversized JSON body with 413 instead of a server error 326ms
+     ✓ API-04 rejects an unsupported request charset with 415 instead of a server error 335ms
+     ✓ API-05 uses the same { error } JSON shape for 400, 401, 403, 404 and 409 responses 343ms
+     ✓ API-06 sets the security headers on success and error responses and hides X-Powered-By 330ms
+     ✓ API-07 sends no CORS allow-origin header to a foreign origin 338ms
+     ✓ API-08 answers the health check without authentication 328ms
+     ✓ API-09 never returns password hashes from auth endpoints 467ms
+     ✓ API-10 hides internal error details behind a generic 500 message 332ms
+     ✓ API-11 [DEF-03] returns 401 (not 500) when a valid token names a user that no longer exists 332ms
+     ✓ API-12 [DEF-07] returns a JSON { error } body for an unknown API route 321ms
+     ✓ API-13 rejects route ids that are not positive whole numbers with 400 352ms
+     ✓ API-15 treats SQL injection payloads in search and login as plain data 355ms
+     ✓ API-14 rejects an unknown lock mode with 400 316ms
+(node:8221) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/bookings.test.ts (9 tests) 4370ms
+   ✓ bookings (9)
+     ✓ books with pessimistic locking, stores the charged total, and decreases seats 527ms
+     ✓ books with optimistic locking, stores the charged total, and decreases seats 471ms
+     ✓ rejects invalid ticket counts and leaves seats unchanged 502ms
+     ✓ refuses a booking once the event has started 474ms
+     ✓ keeps the price from booking time after the event price changes 479ms
+     ✓ lets only the owner cancel before the event, and only once 474ms
+     ✓ refuses cancellation after the event starts and does not return the seats 477ms
+     ✓ lets an admin add seats and keeps a normal user from doing so 486ms
+     ✓ refuses to delete an event that already has a booking 479ms
+(node:8228) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8228) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8228) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/idempotency.test.ts (5 tests) 2780ms
+   ✓ idempotency keys (5)
+     ✓ returns the original booking when the same key and details are repeated 526ms
+     ✓ returns 409 when the same key is reused with different booking details 475ms
+     ✓ keeps one booking when two requests share a key at the same time 795ms
+     ✓ lets two users use the same key text for their own bookings 504ms
+     ✓ still creates a booking when no idempotency key is sent 478ms
+(node:8238) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/qa-auth.test.ts (13 tests) 1942ms
+   ✓ QA: authentication and authorization (13)
+     ✓ AUTH-12 forbids normal users from every admin action and leaves data unchanged 332ms
+(node:8245) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | tests/qa-integrity.test.ts > QA: database integrity > DB-10 rolls back the seat change when the booking insert fails inside the transaction
+Error: FOREIGN KEY constraint failed
+    at insertBooking (./src/modules/bookings/booking.service.ts:319:5)
+    at persistBooking (./src/modules/bookings/booking.service.ts:300:21)
+    at ./src/modules/bookings/booking.service.ts:135:12
+    at withImmediateTransaction (./src/db/transaction.ts:12:20)
+    at ./src/modules/bookings/booking.service.ts:121:26
+    at guardBusy (./src/modules/bookings/booking.service.ts:410:12)
+    at bookPessimistic (./src/modules/bookings/booking.service.ts:121:10)
+    at bookTickets (./src/modules/bookings/booking.service.ts:95:10)
+    at ./src/modules/events/event.routes.ts:97:20
+    at ./src/http.ts:8:22 {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 787,
+  errstr: 'constraint failed'
+}
+
+stderr | tests/qa-integrity.test.ts > QA: database integrity > DB-10 rolls back the seat change when the booking insert fails inside the transaction
+Error: FOREIGN KEY constraint failed
+    at insertBooking (./src/modules/bookings/booking.service.ts:319:5)
+    at persistBooking (./src/modules/bookings/booking.service.ts:300:21)
+    at ./src/modules/bookings/booking.service.ts:171:16
+    at withImmediateTransaction (./src/db/transaction.ts:12:20)
+    at bookOptimistic (./src/modules/bookings/booking.service.ts:155:14)
+    at bookTickets (./src/modules/bookings/booking.service.ts:94:45)
+    at ./src/modules/events/event.routes.ts:97:20
+    at ./src/http.ts:8:22
+    at Layer.handleRequest (./node_modules/router/lib/layer.js:169:33)
+    at next (./node_modules/router/lib/route.js:163:13) {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 787,
+  errstr: 'constraint failed'
+}
+
+ ✓ tests/qa-integrity.test.ts (10 tests) 1684ms
+   ✓ QA: database integrity (10)
+     ✓ DB-08 after mixed API traffic: totals match, no negative seats, no orphan keys, seats + sold = capacity 870ms
+(node:8252) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/events.test.ts (5 tests) 1047ms
+   ✓ events (5)
+     ✓ rejects an unknown category and hides admin routes from a normal user 316ms
+(node:8259) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8259) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8259) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/reliability.test.ts (2 tests) 774ms
+   ✓ durability and lock timeout (2)
+     ✓ returns 503 when a pessimistic booking cannot acquire the write lock in time 763ms
+(node:8268) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/auth.test.ts (3 tests) 543ms
+(node:8277) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/capacity.test.ts (3 tests) 547ms
+   ✓ seat capacity ledger (3)
+     ✓ grows capacity when an admin adds seats 325ms
+(node:8284) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/schema.test.ts (2 tests) 21ms
+
+ Test Files  14 passed (14)
+      Tests  121 passed | 4 expected fail (125)
+   Start at  09:23:50
+   Duration  58.50s (tests 96%, import 4%)
+
+JSON report written to ./docs/evidence/vitest-results.json

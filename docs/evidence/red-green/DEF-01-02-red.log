@@ -1,0 +1,87 @@
+
+ RUN  v5.1.2 .
+
+stderr | tests/qa-api-security.test.ts > QA: API contract and security > API-03 rejects an oversized JSON body with 413 instead of a server error
+PayloadTooLargeError: request entity too large
+    at readStream (node_modules/raw-body/index.js:163:17)
+    at getRawBody (node_modules/raw-body/index.js:116:12)
+    at read (node_modules/body-parser/lib/read.js:134:3)
+    at jsonParser (node_modules/body-parser/lib/types/json.js:60:5)
+    at Layer.handleRequest (node_modules/router/lib/layer.js:169:33)
+    at trimPrefix (node_modules/router/index.js:356:13)
+    at node_modules/router/index.js:311:9
+    at processParams (node_modules/router/index.js:619:12)
+    at next (node_modules/router/index.js:305:5)
+    at src/app.ts:26:5 {
+  expected: 200041,
+  length: 200041,
+  limit: 102400,
+  type: 'entity.too.large'
+}
+
+stderr | tests/qa-api-security.test.ts > QA: API contract and security > API-04 rejects an unsupported request charset with 415 instead of a server error
+UnsupportedMediaTypeError: unsupported charset "LATIN9"
+    at read (node_modules/body-parser/lib/read.js:79:12)
+    at jsonParser (node_modules/body-parser/lib/types/json.js:60:5)
+    at Layer.handleRequest (node_modules/router/lib/layer.js:169:33)
+    at trimPrefix (node_modules/router/index.js:356:13)
+    at node_modules/router/index.js:311:9
+    at processParams (node_modules/router/index.js:619:12)
+    at next (node_modules/router/index.js:305:5)
+    at src/app.ts:26:5
+    at Layer.handleRequest (node_modules/router/lib/layer.js:169:33)
+    at trimPrefix (node_modules/router/index.js:356:13) {
+  charset: 'latin9',
+  type: 'charset.unsupported'
+}
+
+ ❯ tests/qa-api-security.test.ts (18 tests | 2 failed | 16 skipped) 728ms
+   ❯ QA: API contract and security (14)
+     × API-03 rejects an oversized JSON body with 413 instead of a server error 392ms
+     × API-04 rejects an unsupported request charset with 415 instead of a server error 334ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/qa-api-security.test.ts > QA: API contract and security > API-03 rejects an oversized JSON body with 413 instead of a server error
+AssertionError: expected 500 to be 413 // Object.is equality
+
+- Expected
++ Received
+
+- 413
++ 500
+
+ ❯ tests/qa-api-security.test.ts:57:29
+     55|       .set('Content-Type', 'application/json')
+     56|       .send(JSON.stringify({ email: 'ada@example.com', password: 'x'.r…
+     57|     expect(response.status).toBe(413);
+       |                             ^
+     58|     expect(typeof response.body.error).toBe('string');
+     59|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/qa-api-security.test.ts > QA: API contract and security > API-04 rejects an unsupported request charset with 415 instead of a server error
+AssertionError: expected 500 to be 415 // Object.is equality
+
+- Expected
++ Received
+
+- 415
++ 500
+
+ ❯ tests/qa-api-security.test.ts:67:29
+     65|       .set('Content-Type', 'application/json; charset=latin9')
+     66|       .send('{}');
+     67|     expect(response.status).toBe(415);
+       |                             ^
+     68|     expect(typeof response.body.error).toBe('string');
+     69|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 16 skipped (18)
+   Start at  08:42:50
+   Duration  1.04s (tests 78%, import 17%, transform 5%)

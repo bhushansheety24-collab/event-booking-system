@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 .
+
+ ❯ tests/qa-auth.test.ts (13 tests | 1 failed) 1908ms
+   ❯ QA: authentication and authorization (13)
+     × AUTH-04 rejects a password longer than 72 bytes so bcrypt cannot silently truncate it 96ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/qa-auth.test.ts > QA: authentication and authorization > AUTH-04 rejects a password longer than 72 bytes so bcrypt cannot silently truncate it
+AssertionError: expected 201 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 201
+
+ ❯ tests/qa-auth.test.ts:58:29
+     56|     const prefix = 'é'.repeat(36);
+     57|     const response = await register({ ...valid, password: `${prefix}AA…
+     58|     expect(response.status).toBe(400);
+       |                             ^
+     59|     expect(response.body.error).toMatch(/72/);
+     60|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)
+   Start at  08:43:41
+   Duration  2.25s (tests 89%, import 7%, transform 4%)

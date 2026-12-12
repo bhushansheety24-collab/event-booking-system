@@ -1,0 +1,21 @@
+{
+  "checkedAt": "2026-12-12T09:15:02.685Z",
+  "database": "throwaway database used by the Playwright run (deleted afterwards)",
+  "counts": {
+    "users": 2,
+    "events": 5,
+    "bookings": 3,
+    "cancelled": 1,
+    "idempotencyKeys": 3
+  },
+  "checks": {
+    "integrity_check": "ok",
+    "foreign_key_violations": 0,
+    "total_price_mismatches": 0,
+    "negative_or_over_capacity_events": 0,
+    "ledger_mismatches": 0,
+    "orphan_idempotency_keys": 0,
+    "keys_pointing_to_same_booking": 0
+  },
+  "pass": true
+}
