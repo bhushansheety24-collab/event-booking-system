@@ -369,3 +369,14 @@ Limits of that pass:
 - The three manual test cases are Claude Code's review of screenshots from the browser run. No person and no physical device was involved.
 - Every reported status comes from a recorded run, and the logs are in `docs/evidence/`.
 - Claude Code did not write the original application; that was the earlier work described above.
+
+### ChatGPT (guidance, debugging help, and documentation)
+
+I also used ChatGPT as an assistant during the project. I used it for:
+
+- general guidance on approaching the project;
+- help debugging problems I ran into;
+- improving the README;
+- preparing for the assessment.
+
+The share links for these ChatGPT conversations are in [`prompts/chatgpt/share-links.md`](prompts/chatgpt/share-links.md).
