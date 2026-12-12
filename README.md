@@ -27,6 +27,56 @@ Event booking application with an Express REST API and a React frontend. Account
 - React Router
 - Tailwind CSS
 
+## Application Screenshots
+
+These screenshots come from the running application: the API from this branch and the production build of the frontend, driven in Chromium. The events, the guest account (Asha Rao) and the bookings are sample data, entered through the app's own API and screens on a temporary database. Times are shown in India time. All 10 images are in [`docs/screenshots/`](docs/screenshots/).
+
+### Landing page
+
+![Landing page for signed-out visitors, with Log in and Create an account buttons](docs/screenshots/01-landing.png)
+
+### Create an account
+
+![Registration form filled in with a name, email and hidden password](docs/screenshots/02-register.png)
+
+### Log in
+
+![Login form with email and hidden password](docs/screenshots/03-login.png)
+
+### Events list
+
+Search, category, availability and date-sort filters. A sold-out event shows a disabled button.
+
+![Events list with five upcoming events, one of them sold out](docs/screenshots/04-events.png)
+
+### Event details
+
+![Details page for Monsoon Jazz Evening showing date, venue, price and seats left](docs/screenshots/05-event-details.png)
+
+### Booking dialog
+
+The dialog shows the total for the chosen number of tickets before the booking is sent.
+
+![Booking dialog with 2 tickets selected and a total of ₹2,998.00](docs/screenshots/06-booking-dialog.png)
+
+### Booking confirmed
+
+![Confirmation message "Booked 2 tickets for ₹2,998.00" and seats left reduced from 120 to 118](docs/screenshots/07-booking-confirmed.png)
+
+### My bookings
+
+One confirmed booking that can still be cancelled, and one cancelled booking.
+
+![My bookings table with one confirmed and one cancelled booking](docs/screenshots/08-my-bookings.png)
+
+### Admin: manage events
+
+![Admin page with the add-event form and a table of events with Edit, Add seats and Delete actions](docs/screenshots/09-admin-dashboard.png)
+
+### Mobile view (390 px wide)
+
+<img src="docs/screenshots/10-mobile-events.png" alt="Events list on a 390 px wide mobile screen" width="320">
+
 ## Backend architecture
 
 - `src/app.ts` creates the Express app, applies JSON parsing/security headers, mounts routes, and registers the shared error handler.
