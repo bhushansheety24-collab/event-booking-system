@@ -1,6 +1,75 @@
 # Event Booking System
 
-Event booking application with an Express REST API and a React frontend. Accounts use JWT. Event, booking, and seat changes are stored in a SQLite file, and two bookings for the same seats cannot both succeed.
+Event booking application with an Express REST API and a React frontend. The frontend is branded **Front Row**. Accounts use JWT. Event, booking, and seat changes are stored in a SQLite file, and two bookings for the same seats cannot both succeed.
+
+[![Node.js >=22.13](https://img.shields.io/badge/node-%3E%3D22.13-339933?logo=nodedotjs&logoColor=white)](package.json)
+[![TypeScript](https://img.shields.io/badge/language-TypeScript-3178C6?logo=typescript&logoColor=white)](tsconfig.json)
+[![Tests: 121 passed, 4 expected failures](https://img.shields.io/badge/tests-121%20passed%20%2B%204%20expected%20failures-brightgreen)](#verified-results)
+
+The test badge is a fixed summary of the recorded run in [Verified results](#verified-results), not a live CI status.
+
+## Contents
+
+- [Quick start](#quick-start)
+- [Business rules](#business-rules)
+- [Stack](#stack)
+- [Application screenshots](#application-screenshots)
+- [Backend architecture](#backend-architecture)
+- [Database schema and normalisation](#database-schema-and-normalisation)
+- [Concurrent bookings](#concurrent-bookings)
+- [API](#api)
+- [Setup](#setup)
+- [Environment variables](#environment-variables)
+- [Production and SEO](#production-and-seo)
+- [Testing](#testing)
+- [My AI usage](#my-ai-usage)
+
+## Quick start
+
+You need Node.js 22.13 or later.
+
+```bash
+git clone https://github.com/bhushansheety24-collab/event-booking-system.git
+cd event-booking-system
+npm install
+```
+
+Create a local `.env` file from the example, then set your own `JWT_SECRET` and `ADMIN_PASSWORD` in it:
+
+```bash
+# macOS / Linux
+cp .env.example .env
+```
+
+```bash
+# Windows (PowerShell / CMD)
+copy .env.example .env
+```
+
+Start the API on port `3001`:
+
+```bash
+npm run dev
+```
+
+`npm run dev` does not read `.env` by itself. Without it, the API uses its built-in defaults (port `3001`, database `data/event-booking.sqlite`) and creates no admin account. To start it with the values from `.env`, including the admin account, use Node's `--env-file` option instead:
+
+```bash
+npx tsx watch --env-file=.env src/server.ts
+```
+
+In a second terminal, start the frontend on port `5173`:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`.
+
+- **Admin:** log in with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`. The API creates that admin account at startup when both values are set and the password has at least 8 characters, so start it with the `--env-file` command above. Admins see an **Admin** link for managing events.
+- **Normal users:** choose **Create an account** in the app. Registration always creates a normal user.
 
 ## Business rules
 
@@ -14,10 +83,10 @@ Event booking application with an Express REST API and a React frontend. Account
 ## Stack
 
 **Backend**
-- Node.js 22+ with TypeScript
+- Node.js 22.13+ with TypeScript
 - Express 5
 - SQLite through `node:sqlite` (a file on disk, not an in-memory database)
-- Zod for request bodies, bcrypt for passwords, JWT for auth
+- Zod for request bodies, `bcryptjs` for password hashing, JWT (`jsonwebtoken`) for auth
 - Vitest and Supertest for automated tests
 
 **Frontend (`frontend/`)**
@@ -27,9 +96,9 @@ Event booking application with an Express REST API and a React frontend. Account
 - React Router
 - Tailwind CSS
 
-## Application Screenshots
+## Application screenshots
 
-These screenshots come from the running application: the API from this branch and the production build of the frontend, driven in Chromium. The events, the guest account (Asha Rao) and the bookings are sample data, entered through the app's own API and screens on a temporary database. Times are shown in India time. All 10 images are in [`docs/screenshots/`](docs/screenshots/).
+These screenshots come from the running application: the API and the production build of the frontend, driven in Chromium. The events, the guest account (Asha Rao) and the bookings are sample data, entered through the app's own API and screens on a temporary database. Times are shown in India time. All 10 images are in [`docs/screenshots/`](docs/screenshots/).
 
 ### Landing page
 
@@ -79,6 +148,20 @@ One confirmed booking that can still be cancelled, and one cancelled booking.
 
 ## Backend architecture
 
+```mermaid
+flowchart LR
+    FE["React frontend (Front Row)<br/>Vite proxies /api"] --> APP["Express app<br/>security headers, JSON body parser"]
+    APP --> AUTHR["/api/auth routes<br/>register, login"]
+    APP --> MW["Auth middleware<br/>JWT (requireAuth), admin check (requireAdmin)"]
+    MW --> ROUTES["/api/events and /api/bookings routes"]
+    AUTHR --> ZOD["Zod validation<br/>(parseBody)"]
+    ROUTES --> ZOD
+    ZOD --> SVC["Services<br/>business rules, optimistic and pessimistic locks, idempotency"]
+    SVC --> DB[("SQLite file via node:sqlite<br/>WAL, foreign keys, synchronous=FULL")]
+```
+
+`/api/auth` routes are public. Every `/api/events` and `/api/bookings` request passes the JWT check before its body is validated, and admin-only routes also pass the admin check.
+
 - `src/app.ts` creates the Express app, applies JSON parsing/security headers, mounts routes, and registers the shared error handler.
 - `src/server.ts` loads config, opens the SQLite database, runs migrations, seeds the admin user (when configured), and starts the HTTP server.
 - `src/modules/*` contains feature routes and services (auth, events, bookings). Routes validate input and map HTTP concerns; services implement business rules and database transactions.
@@ -90,6 +173,69 @@ One confirmed booking that can still be cancelled, and one cancelled booking.
 ## Database schema and normalisation
 
 The schema lives in `src/db/schema.sql`.
+
+```mermaid
+erDiagram
+    roles ||--o{ users : "role"
+    categories ||--o{ events : "category_id"
+    users ||--o{ bookings : "user_id"
+    events ||--o{ bookings : "event_id"
+    booking_statuses ||--o{ bookings : "status"
+    users ||--o{ idempotency_keys : "user_id"
+    bookings ||--o{ idempotency_keys : "booking_id"
+
+    roles {
+        TEXT name PK
+    }
+    users {
+        INTEGER id PK
+        TEXT email UK
+        TEXT password_hash
+        TEXT name
+        TEXT role FK
+        TEXT created_at
+    }
+    categories {
+        INTEGER id PK
+        TEXT name UK
+    }
+    events {
+        INTEGER id PK
+        TEXT event_code UK
+        TEXT name
+        TEXT venue
+        INTEGER category_id FK
+        TEXT starts_at
+        INTEGER ticket_price_cents
+        INTEGER seats_available
+        INTEGER seat_capacity
+        INTEGER version "optimistic-lock token"
+        TEXT created_at
+        TEXT updated_at
+    }
+    booking_statuses {
+        TEXT code PK
+    }
+    bookings {
+        INTEGER id PK
+        INTEGER user_id FK
+        INTEGER event_id FK
+        INTEGER tickets
+        INTEGER unit_price_cents
+        INTEGER total_price_cents "unit_price_cents x tickets"
+        TEXT booked_at
+        TEXT status FK
+        TEXT cancelled_at
+    }
+    idempotency_keys {
+        INTEGER id PK
+        INTEGER user_id FK "unique with idempotency_key"
+        TEXT idempotency_key
+        TEXT request_hash
+        INTEGER booking_id FK
+        TEXT created_at
+    }
+```
 
 | Table | Why it exists |
 | --- | --- |
@@ -206,7 +352,7 @@ Start the API:
 npm run dev
 ```
 
-`npm run dev` listens on port `3001` by default (or `PORT` from `.env`). `GET /health` returns `{ "status": "ok" }`.
+`npm run dev` listens on port `3001` by default. It does not read `.env`; to use the values in `.env`, start the API with `npx tsx watch --env-file=.env src/server.ts`. `GET /health` returns `{ "status": "ok" }`.
 
 ### Frontend
 
@@ -218,7 +364,23 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. If port `3001` is already taken, start the API with `PORT=3002` and the frontend with `API_PORT=3002`.
+Open `http://localhost:5173`.
+
+If port `3001` is already taken, run the API on another port and point the frontend's proxy at it. In bash (macOS / Linux):
+
+```bash
+PORT=3002 npm run dev                  # API, in the project root
+API_PORT=3002 npm run dev              # frontend, in frontend/
+```
+
+In PowerShell (Windows):
+
+```powershell
+$env:PORT=3002; npm run dev            # API, in the project root
+$env:API_PORT=3002; npm run dev        # frontend, in frontend/
+```
+
+You can also set `PORT=3002` in `.env` and start the API with `npx tsx watch --env-file=.env src/server.ts`.
 
 Frontend commands (run inside `frontend/`):
 
@@ -349,47 +511,9 @@ Open defects, each covered by an expected-failure test or a screenshot review:
 
 ### Browser end-to-end tests
 
-`tests/e2e/frontend.e2e.mjs` drives the built frontend with Playwright in Chromium. It is not part of `npm test`. It creates users, events, and bookings, so point it at a throwaway database.
+`tests/e2e/frontend.e2e.mjs` drives the built frontend with Playwright in Chromium. It is not part of `npm test`. It creates users, events, and bookings, so run it against a throwaway database, and delete that database when you are done. It needs the `playwright` package and a Chromium browser. The steps to start the API, serve the frontend, and run the checks are in [`docs/testing-notes.md`](docs/testing-notes.md#browser-end-to-end-run). The 24 screenshots from the recorded run are in [`docs/evidence/screenshots/`](docs/evidence/screenshots/).
 
-1. Start the API on a temporary database:
-
-```bash
-PORT=3001 JWT_SECRET=e2e-only-secret DATABASE_PATH=/tmp/e2e.sqlite ADMIN_EMAIL=admin@e2e.test ADMIN_PASSWORD=AdminPass123 npm start
-```
-
-2. In a second terminal, build and serve the frontend:
-
-```bash
-cd frontend && npm run build && API_PORT=3001 npx vite preview --port 4173
-```
-
-3. In a third terminal, run the checks:
-
-```bash
-BASE_URL=http://127.0.0.1:4173 ADMIN_EMAIL=admin@e2e.test ADMIN_PASSWORD=AdminPass123 OUT_DIR=/tmp/e2e-out node tests/e2e/frontend.e2e.mjs
-```
-
-The script needs the `playwright` package and a Chromium browser. It writes `e2e-results.json` and screenshots to `OUT_DIR`. Delete the temporary database when you are done.
-
-### Screenshots
-
-These come from the browser run. All 24 are in [`docs/evidence/screenshots/`](docs/evidence/screenshots/).
-
-| Screen | Screenshot |
-| --- | --- |
-| Landing page | [fe01-landing-desktop.png](docs/evidence/screenshots/fe01-landing-desktop.png) |
-| Events list | [fe13-events-desktop.png](docs/evidence/screenshots/fe13-events-desktop.png) |
-| Event details | [fe19-event-details.png](docs/evidence/screenshots/fe19-event-details.png) |
-| Booking dialog validation | [fe22-booking-dialog-validation.png](docs/evidence/screenshots/fe22-booking-dialog-validation.png) |
-| Booking confirmed | [fe23-booking-confirmed.png](docs/evidence/screenshots/fe23-booking-confirmed.png) |
-| Booking cancelled | [fe27-booking-cancelled.png](docs/evidence/screenshots/fe27-booking-cancelled.png) |
-| Admin dashboard | [fe33-admin-dashboard.png](docs/evidence/screenshots/fe33-admin-dashboard.png) |
-| Error state | [fe31-error-state.png](docs/evidence/screenshots/fe31-error-state.png) |
-| Mobile events (390 px) | [fe-mobile-events.png](docs/evidence/screenshots/fe-mobile-events.png) |
-| Tablet admin (820 px) | [fe-tablet-admin.png](docs/evidence/screenshots/fe-tablet-admin.png) |
-| Empty bookings (DEF-09) | [fe12-bookings-empty.png](docs/evidence/screenshots/fe12-bookings-empty.png) |
-
-## My AI Usage
+## My AI usage
 
 I used Grok 4.7 through Cursor as a development assistant while working on this project.
 
@@ -401,7 +525,7 @@ AI was useful for speeding up drafts and exploring edge cases, but I did not tre
 
 ### Claude Code (QA and testing pass)
 
-After the original submission, I used Claude Code, Anthropic's coding agent, for a separate QA and testing pass on the `testing-and-test-report` branch. I set the scope and the rules: work only on that branch, keep the application's behaviour, report no result that was not actually run, and commit or push nothing without my approval. I reviewed the results before approving the README changes.
+After the original submission, I used Claude Code, Anthropic's coding agent, for a separate QA and testing pass on the `testing-and-test-report` branch. That branch has since been merged into `main` (pull request #1). I set the scope and the rules: work only on that branch, keep the application's behaviour, report no result that was not actually run, and commit or push nothing without my approval. I reviewed the results before approving the README changes.
 
 In that pass, Claude Code:
 
